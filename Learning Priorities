@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learning Priorities - Projek Akhir Informatika</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#16213e; --ink2:#2b3556; --muted:#667091; --line:#dfe3ef;
+  --paper:#f4f6fb; --card:#ffffff; --indigo:#3a4bc7; --indigo-soft:#e9ecfb;
+  --hdr:#16213e; --soft:#e8ebf5; --okbg:#e7f6f1; --oktx:#0d5e47; --inbg:#fff; --hl:#fff1b8;
+  --jade:#16906f; --amber:#d98a0b; --rose:#cf3f4c;
+  --serif:"Fraunces",Georgia,"Times New Roman",serif;
+  --sans:"Plus Jakarta Sans","Segoe UI",system-ui,Arial,sans-serif;
+}
+[data-theme=dark]{--ink:#e8ebf7;--ink2:#c5cbe6;--muted:#9aa4c7;--line:#2a3454;--paper:#0f1424;--card:#172037;--indigo:#8a98ff;--indigo-soft:#232d55;--hdr:#0a0f1d;--soft:#222b47;--okbg:#12362e;--oktx:#7fe0bf;--inbg:#0f1630;--hl:#4a4020}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--sans);background:var(--paper);color:var(--ink);line-height:1.55}
+.wrap{max-width:980px;margin:0 auto;padding:0 20px}
+
+/* header */
+header{background:var(--hdr);background-image:radial-gradient(#ffffff1c 1px,transparent 1px);background-size:24px 24px;position:relative;overflow:hidden;color:#fff;padding:56px 0 64px}
+header h1{font-family:var(--serif);font-size:clamp(2rem,5vw,3.1rem);line-height:1.1;margin:0 0 14px;font-weight:700;letter-spacing:-.01em}
+header p{margin:0;max-width:56ch;color:#c5cbe6;font-size:1.05rem}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.tags span{border:1px solid #46517d;color:#dfe3f7;border-radius:6px;padding:4px 12px;font-size:.85rem}
+
+/* layout */
+main{margin-top:-32px;padding-bottom:30px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:26px;margin-bottom:20px;box-shadow:0 10px 30px -18px #16213e55}
+h2{font-family:var(--serif);font-size:1.35rem;margin:0 0 4px;font-weight:600}
+.sub{margin:0 0 18px;color:var(--muted);font-size:.92rem}
+
+/* form */
+.head,.row{display:grid;grid-template-columns:2.2fr 1fr 1fr 1fr 44px;gap:10px;align-items:center}
+.head{font-size:.82rem;font-weight:600;color:var(--muted);padding:0 2px 6px}
+.row{margin-bottom:10px}
+.row label span{display:none}
+input{width:100%;padding:10px 12px;border:1px solid #c9cfe2;border-radius:8px;font:inherit;font-size:.95rem;color:var(--ink);background:var(--inbg)}
+input:focus,button:focus-visible{outline:3px solid #3a4bc755;border-color:var(--indigo)}
+.del{background:none;border:1px solid var(--line);border-radius:8px;height:41px;color:var(--muted);font-size:1.1rem;cursor:pointer}
+.del:hover{color:var(--rose);border-color:var(--rose)}
+.actions{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-top:22px;padding-top:22px;border-top:1px solid var(--line)}
+.actions .time{flex:0 0 190px}
+.actions .time b{display:block;font-size:.82rem;color:var(--muted);font-weight:600;margin-bottom:6px}
+button{font:inherit;font-weight:600;border-radius:8px;cursor:pointer;padding:11px 20px;border:0}
+.pri{background:var(--indigo);color:#fff}.pri:hover{background:#2e3eae}
+.sec{background:var(--indigo-soft);color:var(--indigo)}.sec:hover{background:#dbe0f8}
+
+/* table */
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{padding:11px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{font-size:.82rem;color:var(--muted);font-weight:600}
+td.num{font-variant-numeric:tabular-nums}
+.bar{display:inline-block;height:8px;border-radius:4px;background:var(--indigo);vertical-align:middle;margin-right:8px;transition:width .5s ease}
+.b{padding:3px 11px;border-radius:99px;color:#fff;font-size:.78rem;font-weight:600}
+.Tinggi{background:var(--rose)}.Sedang{background:var(--amber)}.Rendah{background:var(--jade)}
+.total{margin:16px 0 0;color:var(--ink2);font-size:.93rem}
+
+/* strategy */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.grid .card{margin-bottom:0}
+.note{margin:0 0 16px;color:var(--muted);font-size:.9rem}
+.timeline{display:flex;height:34px;border-radius:8px;overflow:hidden;background:var(--soft);margin-bottom:6px}
+.timeline div{display:flex;align-items:center;justify-content:center;color:#fff;font-size:.74rem;font-weight:600;overflow:hidden;white-space:nowrap;border-right:2px solid var(--card);transition:flex-basis .5s ease}
+.legend{display:flex;justify-content:space-between;font-size:.8rem;color:var(--muted);margin-bottom:14px}
+ul.pick{list-style:none;padding:0;margin:0 0 14px}
+ul.pick li{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:.92rem}
+ul.pick li span{color:var(--muted);white-space:nowrap}
+.score{font-family:var(--serif);font-size:1.5rem;font-weight:700}
+.score small{font-family:var(--sans);font-size:.82rem;font-weight:500;color:var(--muted);margin-left:6px}
+.verdict{margin-top:20px;border-left:5px solid var(--jade);background:var(--okbg);margin-bottom:20px;border-radius:8px;padding:16px 20px;font-weight:600;color:var(--oktx)}
+.verdict.same{border-color:var(--indigo);background:var(--indigo-soft);color:var(--indigo)}
+.empty{color:var(--muted);margin:0}
+
+footer{text-align:center;color:var(--muted);font-size:.85rem;padding:10px 20px 40px}
+footer b{color:var(--ink2)}
+
+@media(max-width:720px){
+  header{padding:40px 0 52px}
+  .head{display:none}
+  .row{grid-template-columns:1fr 1fr 1fr 44px;padding:14px;border:1px solid var(--line);border-radius:10px}
+  .row>.nm{grid-column:1/-1}
+  .row label span{display:block;font-size:.78rem;color:var(--muted);font-weight:600;margin-bottom:4px}
+  .row .del{grid-column:4;grid-row:2;align-self:end}
+  .grid{grid-template-columns:1fr}
+  .actions .time{flex:1 1 100%}
+  .card{padding:20px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.deko *{stroke-dashoffset:0!important}}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.theme{background:#ffffff1f;color:#fff;border:1px solid #ffffff55;padding:8px 14px;font-size:.85rem;white-space:nowrap}
+[data-theme=dark] .pri{color:#0f1424}[data-theme=dark] .pri:hover{background:#a5b0ff}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.stat b{display:block;font-family:var(--serif);font-size:1.8rem;line-height:1.15}
+.stat span{font-size:.82rem;color:var(--muted)}
+.dp{font-size:.82rem}
+.dp th,.dp td{padding:6px 10px;border:1px solid var(--line);text-align:center}
+.dp th.nm{text-align:left}
+.dp td.jalur{background:var(--hl);font-weight:600}
+.dp td.ambil{background:var(--indigo);color:#fff;font-weight:700}
+[data-theme=dark] .dp td.ambil{color:#0f1424}
+details{border-bottom:1px solid var(--line);padding:12px 0}
+details:last-child{border-bottom:0}
+summary{cursor:pointer;font-weight:600}
+details p{margin:8px 0 0;color:var(--ink2);font-size:.93rem;max-width:70ch}
+.tools{display:flex;gap:10px;margin:0 0 20px}
+@media(max-width:720px){.stats{grid-template-columns:1fr 1fr}.top{flex-direction:column}}
+@media print{
+  @page{size:A4;margin:14mm}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .formcard,.tools,.theme,.tags,footer,.carakerja{display:none!important}
+  body{background:#fff}header{padding:18px 0}main{margin-top:0}
+  .card,.stat{box-shadow:none;break-inside:avoid}
+}
+.analogi{background:var(--indigo-soft);border-radius:8px;padding:10px 14px}
+code{font-size:.85em;background:var(--indigo-soft);color:var(--indigo);padding:1px 6px;border-radius:4px}
+.analogi code{background:var(--card)}
+h3{font-family:var(--serif);font-size:1.05rem;margin:0 0 8px}
+input[type=checkbox]{width:auto;padding:0;accent-color:var(--indigo)}
+.about{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.about p{margin:0;font-size:.93rem;max-width:62ch}
+.tim-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+pre.kode,textarea.edit{background:#0f1630;color:#e6e9f7;border-radius:10px;padding:16px;font:13px/1.6 Consolas,"Courier New",monospace;margin:0 0 12px;width:100%;tab-size:2}
+pre.kode{overflow:auto;max-height:440px}
+textarea.edit{min-height:440px;border:1px solid var(--line);resize:vertical;white-space:pre}
+.status{margin-top:12px;font-weight:600;font-size:.92rem}.status.ok{color:var(--jade)}.status.err{color:var(--rose)}
+.hint{margin:0 0 14px;font-size:.9rem;color:var(--ink2)}
+.cmp .r{display:flex;align-items:center;gap:12px;margin:8px 0;font-size:.92rem}
+.cmp .l{width:70px;font-weight:600}.trk{flex:1;background:var(--soft);border-radius:6px}
+.trk i{display:block;height:22px;border-radius:6px;transition:width .5s}
+.langkah{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px}
+.jelas{margin:0 0 12px;font-size:.9rem;color:var(--ink2);min-height:2.7em}
+.dp td.sembunyi{color:transparent!important;background:transparent!important}
+.dp td.kini{outline:3px solid var(--amber);outline-offset:-3px}
+tr td b{background:linear-gradient(currentColor,currentColor) no-repeat 0 55%/0 2px;transition:background-size .35s ease,opacity .3s}
+tr.selesai td b{background-size:100% 2px;opacity:.55}
+tr.selesai td.num{opacity:.55}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--hdr);color:#fff;padding:10px 18px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .3s;z-index:9}
+.toast.tampil{opacity:1}
+@media(max-width:720px){.about{grid-template-columns:1fr}.tim-row{grid-template-columns:1fr 1fr}}
+@media print{.noprint,.langkah{display:none!important}}
+.halaman{display:none}.halaman.aktif{display:block}
+.wrap.lebar{max-width:1240px}
+.nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+.nav button{background:transparent;color:#c5cbe6;border:1px solid #46517d;padding:8px 18px;font-size:.9rem}
+.nav button:hover{border-color:#fff;color:#fff}
+.nav button.on{background:#fff;color:#16213e;border-color:#fff}
+.anggota{list-style:none;margin:0;padding:0}
+.anggota li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:.95rem}
+.anggota li:last-child{border-bottom:0}
+.anggota span{color:var(--muted);font-variant-numeric:tabular-nums}
+.dua{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;align-items:start}
+.dua .card{margin-bottom:0}
+.dua textarea.edit{min-height:560px}
+@media(max-width:900px){.dua{grid-template-columns:1fr}}
+@media print{.nav{display:none!important}}
+header .wrap{position:relative}
+.ik{width:1.05em;height:1.05em;vertical-align:-.14em;margin-right:9px;fill:none;stroke:var(--indigo);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.deko{position:absolute;right:20px;bottom:6px;width:210px;height:auto;opacity:.75}
+.deko *{stroke-dasharray:1;stroke-dashoffset:1;animation:gambar 1.5s .5s ease forwards}
+@keyframes gambar{to{stroke-dashoffset:0}}
+@keyframes muncul{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes sapu{from{clip-path:inset(0 100% 0 0 round 8px)}to{clip-path:inset(0 0 0 0 round 8px)}}
+@keyframes skala{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+header .top{animation:muncul .7s .05s ease both}
+header p{animation:muncul .7s .18s ease both}
+.tags{animation:muncul .7s .3s ease both}
+.nav{animation:muncul .7s .42s ease both}
+.halaman.aktif{animation:muncul .35s ease both}
+.timeline{animation:sapu .9s ease both}
+.trk i,.bar{transform-origin:left;animation:skala .8s ease both}
+tr.l-Tinggi td:first-child{box-shadow:inset 4px 0 0 var(--rose)}
+tr.l-Sedang td:first-child{box-shadow:inset 4px 0 0 var(--amber)}
+tr.l-Rendah td:first-child{box-shadow:inset 4px 0 0 var(--jade)}
+body,.card,.stat,input,textarea{transition:background-color .3s ease,border-color .3s ease,color .3s ease}
+@media(max-width:900px){.deko{display:none}}
+@media print{.deko{display:none!important}header{background-image:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+ <symbol id="i-buku" viewBox="0 0 24 24"><path d="M5 4h13a1 1 0 0 1 1 1v14H6a2 2 0 0 0-2 2V6a2 2 0 0 1 1-2z"/><path d="M4 19a2 2 0 0 1 2-2h13"/></symbol>
+ <symbol id="i-daftar" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+ <symbol id="i-grafik" viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></symbol>
+ <symbol id="i-kilat" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></symbol>
+ <symbol id="i-tabel" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 10h18M9 5v14M15 5v14"/></symbol>
+ <symbol id="i-jam" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+ <symbol id="i-bohlam" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></symbol>
+ <symbol id="i-kode" viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></symbol>
+ <symbol id="i-berkas" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5"/></symbol>
+ <symbol id="i-skala" viewBox="0 0 24 24"><path d="M12 3v18M5 21h14M5 7h14M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z"/></symbol>
+</defs></svg>
+<header>
+ <div class="wrap">
+  <div class="top"><h1>Learning Priorities</h1><button type="button" class="theme" id="tema" onclick="gantiTema()">Mode gelap</button></div>
+  <p>Susun urutan belajar dari sisa hari, tingkat kepentingan, dan waktu yang kamu punya. Dua strategi dibandingkan langsung: Greedy dan Dynamic Programming.</p>
+  <div class="tags"><span>if else</span><span>for</span><span>fungsi</span><span>greedy</span><span>rekursif</span><span>dinamis</span></div>
+  <nav class="nav" aria-label="Halaman">
+   <button type="button" id="nav-beranda" class="on" onclick="buka('beranda')">Beranda</button>
+   <button type="button" id="nav-kode" onclick="buka('kode')">Live coding</button>
+   <button type="button" id="nav-python" onclick="buka('python')">Versi Python</button>
+  </nav>
+  <svg class="deko" viewBox="0 0 230 170" fill="none" stroke="#9aa7e8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+   <rect pathLength="1" x="14" y="124" width="124" height="24" rx="4"/>
+   <rect pathLength="1" x="24" y="98" width="106" height="24" rx="4"/>
+   <rect pathLength="1" x="10" y="72" width="112" height="24" rx="4"/>
+   <path pathLength="1" d="M34 124v24M44 98v24M30 72v24"/>
+   <rect pathLength="1" x="146" y="14" width="78" height="108" rx="8"/>
+   <path pathLength="1" d="M158 44l6 6 11-13M158 72l6 6 11-13"/>
+   <path pathLength="1" d="M184 44h28M184 72h28M184 100h28"/>
+   <rect pathLength="1" x="158" y="92" width="14" height="14" rx="3"/>
+  </svg>
+ </div>
+</header>
+
+<main class="wrap">
+ <div class="halaman aktif" id="hal-beranda">
+ <section class="card">
+  <h2><svg class="ik" aria-hidden="true"><use href="#i-buku"/></svg>Tentang proyek</h2>
+  <p class="sub">Projek Akhir Informatika. Guru pengampu: Putri Rahayu N, S.Pd. Kelas XI F1, SMA Negeri 1 Bangkalan.</p>
+  <div class="about">
+   <div><h3>Latar belakang</h3>
+    <p>Banyak pelajar kesulitan menentukan mata pelajaran atau tugas mana yang harus didahulukan, terutama ketika tenggatnya berbeda-beda dan waktu belajar terbatas. Learning Priorities menghitung skor prioritas dari sisa hari dan tingkat kepentingan, lalu memilih tugas yang muat dalam waktu belajar dengan strategi Greedy dan Dynamic Programming. Aplikasi ini sekaligus menerapkan materi if else, for, fungsi, greedy, rekursif, dan dinamis.</p></div>
+   <div><h3>Anggota kelompok</h3><ul class="anggota">
+     <li>Aditia Kalingga Putra<span>02</span></li>
+     <li>Jani Riskiana<span>14</span></li>
+     <li>Muhammad Abyan Ghifari<span>21</span></li>
+     <li>Naysila Rosyita Azzali<span>30</span></li>
+    </ul></div>
+  </div>
+ </section>
+
+ <section class="card formcard">
+  <h2><svg class="ik" aria-hidden="true"><use href="#i-daftar"/></svg>Daftar mapel dan tugas</h2>
+  <p class="sub">Isi nama, sisa hari sampai batas waktu, jam belajar yang dibutuhkan, dan tingkat kepentingan (1 sampai 5).</p>
+  <div class="head"><span>Nama</span><span>Sisa hari</span><span>Jam belajar</span><span>Penting (1-5)</span><span></span></div>
+  <div id="rows"></div>
+  <button type="button" class="sec" onclick="tambahBaris()">+ Tambah baris</button>
+
+  <div class="actions">
+   <div class="time"><b>Total waktu belajar tersedia (jam)</b>
+    <input id="waktu" type="number" min="1" max="100" value="6" aria-label="Total waktu belajar tersedia dalam jam"></div>
+   <div class="time"><b>Mulai belajar (jam)</b>
+    <input id="mulai" type="time" value="16:00" aria-label="Jam mulai belajar"></div>
+   <button type="button" class="pri" onclick="proses()">Hitung prioritas</button>
+   <button type="button" class="sec" onclick="resetContoh()">Reset contoh</button>
+   <button type="button" class="sec" onclick="contohGreedyKalah()">Contoh Greedy kalah</button>
+  </div>
+ </section>
+
+ <div id="hasil"></div>
+<section class="card carakerja">
+  <h2><svg class="ik" aria-hidden="true"><use href="#i-bohlam"/></svg>Cara kerja algoritma</h2>
+  <p class="sub">Penjelasan tiap materi berdasarkan cara kerja aplikasi ini, lengkap dengan analogi dan contoh dari data awal (waktu 6 jam). Klik judul untuk membuka.</p>
+
+  <details><summary>If else: menentukan urgensi dan level</summary>
+   <p><b>Di aplikasi ini:</b> <code>hitungUrgensi()</code> mengubah sisa hari menjadi nilai urgensi 1 sampai 5. Kondisinya dicek dari atas ke bawah dan berhenti di kondisi pertama yang benar: 2 hari atau kurang bernilai 5, sampai 5 hari bernilai 4, sampai 7 hari bernilai 3, sampai 14 hari bernilai 2, selebihnya bernilai 1. <code>tentukanLevel()</code> bekerja sama: skor 20 ke atas Tinggi, 12 ke atas Sedang, selebihnya Rendah.</p>
+   <p class="analogi"><b>Analogi:</b> penjaga pintu bioskop yang memeriksa satu per satu. Punya tiket VIP? Masuk jalur VIP. Kalau bukan, punya tiket reguler? Masuk jalur reguler. Kalau bukan keduanya, diarahkan ke loket.</p>
+   <p><b>Contoh:</b> Matematika sisa 2 hari, jadi urgensinya 5. Skornya 5 x 2 + 5 x 3 = 25, sehingga levelnya Tinggi.</p>
+  </details>
+
+  <details><summary>For: memproses tugas satu per satu</summary>
+   <p><b>Di aplikasi ini:</b> <code>buatDaftar()</code> memakai for untuk melewati semua baris yang kamu isi. Untuk tiap tugas dihitung urgensi, skor, rasio skor per jam, dan level. Baris yang namanya kosong dilewati dengan <code>continue</code>. Perulangan for juga dipakai di <code>greedy()</code>, <code>jumlahSkor()</code>, dan di <code>knapsack()</code> untuk mengisi tabel (for di dalam for).</p>
+   <p class="analogi"><b>Analogi:</b> guru memeriksa tumpukan buku PR. Ia membuka buku pertama, memberi nilai, lalu lanjut ke buku berikutnya sampai tumpukan habis, tanpa menulis perintah baru untuk tiap buku.</p>
+   <p><b>Contoh:</b> dengan 5 tugas, for berjalan 5 kali dan menghasilkan 5 data lengkap yang siap diurutkan dan dipilih.</p>
+  </details>
+
+  <details><summary>Fungsi (def): memecah program jadi bagian kecil</summary>
+   <p><b>Di aplikasi ini:</b> tiap pekerjaan punya fungsi sendiri: <code>hitungUrgensi</code>, <code>buatDaftar</code>, <code>quickSort</code>, <code>greedy</code>, <code>knapsack</code>, <code>jumlahSkor</code>, dan <code>proses</code> yang merangkai semuanya setelah tombol ditekan. Fungsi menerima masukan (parameter) dan mengembalikan hasil (return). Di Python bentuknya <code>def hitung_urgensi(sisa_hari):</code>.</p>
+   <p class="analogi"><b>Analogi:</b> dapur restoran. Ada koki yang hanya memotong sayur, koki yang hanya menggoreng, dan kasir yang hanya menagih. Tiap orang punya satu tugas jelas, dan pesanan selesai karena semuanya bekerja berurutan.</p>
+   <p><b>Contoh:</b> kalau aturan urgensi ingin diubah, cukup edit <code>hitungUrgensi()</code>. Bagian lain tidak perlu disentuh.</p>
+  </details>
+
+  <details><summary>Greedy: ambil yang paling menguntungkan dulu</summary>
+   <p><b>Di aplikasi ini:</b> <code>greedy()</code> menghitung rasio skor per jam tiap tugas, mengurutkannya dari yang terbesar, lalu mengambil tugas satu per satu selama sisa waktu masih cukup. Keputusan yang sudah diambil tidak pernah dibatalkan.</p>
+   <p class="analogi"><b>Analogi:</b> belanja dengan uang terbatas. Kamu mengambil barang yang paling worth it per rupiah lebih dulu, tanpa memikirkan kombinasi lain.</p>
+   <p><b>Contoh (6 jam):</b> Informatika punya rasio tertinggi (22 / 3 = 7,33), jadi diambil dulu dan sisa 3 jam. Matematika (4 jam) tidak muat. Bahasa Inggris (2 jam) muat, sisa 1 jam. Hasilnya skor 22 + 12 = 34. Kelemahannya: Matematika yang skornya 25 justru terlewat.</p>
+  </details>
+
+  <details><summary>Rekursif: fungsi yang memanggil dirinya sendiri</summary>
+   <p><b>Di aplikasi ini:</b> ada dua. <code>totalJam()</code> mengambil jam tugas pertama, lalu meminta dirinya sendiri menghitung sisanya. Berhenti ketika semua data habis (kasus dasar). <code>quickSort()</code> memilih satu tugas sebagai patokan (pivot), memisahkan tugas yang skornya lebih besar ke satu kelompok dan yang lebih kecil ke kelompok lain, lalu mengurutkan tiap kelompok dengan cara yang sama sampai tinggal satu tugas.</p>
+   <p class="analogi"><b>Analogi:</b> boneka matryoshka yang dibuka satu per satu sampai menemukan boneka terkecil yang tidak bisa dibuka lagi. Untuk quick sort: wali kelas memilih satu murid sebagai acuan, memisahkan yang lebih tinggi dan lebih pendek, lalu tiap kelompok mengulang cara yang sama.</p>
+   <p><b>Contoh:</b> <code>totalJam</code> menghitung 4 + (3 + (5 + (2 + (2 + 0)))) = 16 jam. Kasus dasarnya mengembalikan 0.</p>
+  </details>
+
+  <details><summary>Dinamis (Knapsack 0/1): mencatat hasil agar tidak menghitung ulang</summary>
+   <p><b>Di aplikasi ini:</b> <code>knapsack()</code> membuat tabel <code>dp</code>. Baris adalah tugas yang sedang dipertimbangkan, kolom adalah jam yang tersedia. Setiap sel punya dua pilihan: lewati tugas itu (ambil nilai sel di atasnya) atau ambil tugas itu (skornya ditambah nilai sel di atas pada sisa jam). Yang lebih besar yang disimpan. Skor terbaik ada di pojok kanan bawah. Untuk tahu tugas mana yang dipilih, tabel ditelusuri balik: kalau nilai sel berbeda dengan sel di atasnya, tugas itu diambil, jamnya dikurangi, lalu naik satu baris. Jalur ini yang diberi warna di tabel.</p>
+   <p class="analogi"><b>Analogi:</b> mengepak koper dengan batas berat. Kamu membuat catatan: "kalau hanya boleh membawa barang 1 sampai 3 dan kapasitas segini, skor terbaikku segini." Catatan kecil itu dipakai lagi untuk menjawab pertanyaan yang lebih besar, jadi tidak ada yang dihitung dua kali.</p>
+   <p><b>Contoh (6 jam):</b> semua kombinasi dicek lewat tabel, dan yang terbaik adalah Matematika (4 jam) + Bahasa Inggris (2 jam) dengan skor 25 + 12 = 37. Ini lebih tinggi dari hasil Greedy (34).</p>
+  </details>
+
+  <details><summary>Greedy atau Dinamis, mana yang dipakai?</summary>
+   <p class="analogi"><b>Analogi:</b> di prasmanan, Greedy langsung mengisi piring dengan lauk yang paling enak yang kelihatan duluan. Dinamis melihat seluruh menu dulu, lalu memilih kombinasi yang membuat piring paling berisi nilai.</p>
+   <p>Greedy lebih cepat dan sederhana, tetapi tidak selalu menemukan yang terbaik. Dinamis lebih teliti dan menjamin skor tertinggi, tetapi butuh tabel yang memakai lebih banyak memori. Karena itu aplikasi ini menjalankan keduanya dan menampilkan perbandingannya di bagian kesimpulan.</p>
+  </details>
+ </section>
+ </div>
+
+ <div class="halaman" id="hal-kode">
+  <div class="dua">
+   <section class="card">
+    <h2><svg class="ik" aria-hidden="true"><use href="#i-kode"/></svg>Live coding</h2>
+    <p class="sub">Ubah kode algoritma, lalu jalankan. Hasil di sebelah dihitung ulang dari data tugas di Beranda.</p>
+    <div class="tools"><button type="button" class="pri" onclick="jalankanKode()">Terapkan dan jalankan</button>
+     <button type="button" class="sec" onclick="resetKode()">Kembalikan kode awal</button></div>
+    <textarea id="kode" class="edit" spellcheck="false" aria-label="Editor kode JavaScript"></textarea>
+    <p class="hint" style="margin-top:12px">Coba ubah batas hari di <code>hitungUrgensi</code>, rumus skor di <code>buatDaftar</code> (<code>penting * 2 + urgensi * 3</code>), atau ganti <code>b.rasio - a.rasio</code> di <code>greedy</code> menjadi <code>b.skor - a.skor</code>. Ctrl+Enter untuk menjalankan.</p>
+    <div id="kodeStatus" class="status" role="status"></div>
+   </section>
+   <section class="card">
+    <h2><svg class="ik" aria-hidden="true"><use href="#i-grafik"/></svg>Hasil</h2>
+    <p class="sub">Memakai data tugas dan waktu belajar dari Beranda.</p>
+    <div id="hasilKode"></div>
+   </section>
+  </div>
+ </div>
+
+ <div class="halaman" id="hal-python">
+  <section class="card">
+   <h2><svg class="ik" aria-hidden="true"><use href="#i-berkas"/></svg>Versi Python</h2>
+   <p class="sub">Kode Python yang setara dengan fungsi-fungsi di aplikasi ini, sesuai ketentuan tugas. Program lengkapnya ada di file main.py. Jalankan dengan <code>python main.py</code>.</p>
+   <pre class="kode" id="py">def hitung_urgensi(sisa_hari):                 # if else
+    if sisa_hari &lt;= 2:
+        return 5
+    elif sisa_hari &lt;= 5:
+        return 4
+    elif sisa_hari &lt;= 7:
+        return 3
+    elif sisa_hari &lt;= 14:
+        return 2
+    else:
+        return 1
+
+
+def tentukan_level(skor):                      # if else
+    if skor &gt;= 20:
+        return "Tinggi"
+    elif skor &gt;= 12:
+        return "Sedang"
+    return "Rendah"
+
+
+def buat_daftar(data):                         # for
+    daftar = []
+    for nama, hari, jam, penting in data:
+        if nama.strip() == "":
+            continue
+        urgensi = hitung_urgensi(hari)
+        skor = penting * 2 + urgensi * 3
+        daftar.append({"nama": nama.strip(), "hari": hari, "jam": jam,
+                       "skor": skor, "rasio": round(skor / jam, 2),
+                       "level": tentukan_level(skor)})
+    return daftar
+
+
+def lebih_prioritas(a, b):
+    if a["skor"] != b["skor"]:
+        return a["skor"] &gt; b["skor"]
+    return a["hari"] &lt;= b["hari"]
+
+
+def quick_sort(data):                          # rekursif
+    if len(data) &lt;= 1:
+        return data
+    pivot, sisa = data[0], data[1:]
+    besar = [x for x in sisa if lebih_prioritas(x, pivot)]
+    kecil = [x for x in sisa if not lebih_prioritas(x, pivot)]
+    return quick_sort(besar) + [pivot] + quick_sort(kecil)
+
+
+def total_jam(data, i=0):                      # rekursif
+    if i == len(data):
+        return 0
+    return data[i]["jam"] + total_jam(data, i + 1)
+
+
+def greedy(data, waktu):                       # greedy: rasio skor per jam
+    urut = sorted(data, key=lambda t: t["rasio"], reverse=True)
+    terpilih, sisa = [], waktu
+    for t in urut:
+        if t["jam"] &lt;= sisa:
+            terpilih.append(t)
+            sisa -= t["jam"]
+    return terpilih
+
+
+def knapsack(data, waktu):                     # dinamis: knapsack 0/1
+    n = len(data)
+    dp = [[0] * (waktu + 1) for _ in range(n + 1)]
+    for i in range(1, n + 1):
+        jam, skor = data[i - 1]["jam"], data[i - 1]["skor"]
+        for w in range(waktu + 1):
+            dp[i][w] = dp[i - 1][w]
+            if jam &lt;= w:
+                dp[i][w] = max(dp[i][w], dp[i - 1][w - jam] + skor)
+    terpilih, w = [], waktu
+    for i in range(n, 0, -1):
+        if dp[i][w] != dp[i - 1][w]:
+            terpilih.append(data[i - 1])
+            w -= data[i - 1]["jam"]
+    return terpilih[::-1]
+
+
+def jumlah_skor(data):
+    return sum(t["skor"] for t in data)</pre>
+   <div class="tools"><button type="button" class="sec" onclick="salinTeks(document.getElementById('py').textContent)">Salin kode Python</button></div>
+  </section>
+ </div>
+</main>
+<footer><b>Projek Akhir Informatika</b> &nbsp;|&nbsp; Kelas XI F1 &nbsp;|&nbsp; SMA Negeri 1 Bangkalan</footer>
+
+<div class="toast" id="toast" role="status"></div>
+<script>
+// ================= if else + fungsi =================
+function hitungUrgensi(sisaHari) {
+  if (sisaHari <= 2) return 5;
+  else if (sisaHari <= 5) return 4;
+  else if (sisaHari <= 7) return 3;
+  else if (sisaHari <= 14) return 2;
+  else return 1;
+}
+function tentukanLevel(skor) {
+  if (skor >= 20) return "Tinggi";
+  else if (skor >= 12) return "Sedang";
+  else return "Rendah";
+}
+
+// ================= for: membangun daftar tugas =================
+function buatDaftar(data) {
+  const daftar = [];
+  for (let i = 0; i < data.length; i++) {
+    if (data[i].nama.trim() === "") continue;
+    const urgensi = hitungUrgensi(data[i].hari);
+    const skor = data[i].penting * 2 + urgensi * 3;
+    daftar.push({ ...data[i], nama: data[i].nama.trim(), skor: skor,
+      rasio: Math.round(skor / data[i].jam * 100) / 100, level: tentukanLevel(skor) });
+  }
+  return daftar;
+}
+
+// ================= rekursif: quick sort & total jam =================
+// skor sama -> yang sisa harinya lebih sedikit didahulukan
+function lebihPrioritas(a, b) {
+  if (a.skor !== b.skor) return a.skor > b.skor;
+  return a.hari <= b.hari;
+}
+function quickSort(data) {
+  if (data.length <= 1) return data;
+  const pivot = data[0], sisa = data.slice(1);
+  const besar = sisa.filter(x => lebihPrioritas(x, pivot));
+  const kecil = sisa.filter(x => !lebihPrioritas(x, pivot));
+  return [...quickSort(besar), pivot, ...quickSort(kecil)];
+}
+function totalJam(data, i = 0) {
+  if (i === data.length) return 0;
+  return data[i].jam + totalJam(data, i + 1);
+}
+
+// ================= greedy: rasio skor per jam =================
+function greedy(data, waktu) {
+  const urut = [...data].sort((a, b) => b.rasio - a.rasio);
+  const terpilih = []; let sisa = waktu;
+  for (const t of urut) {
+    if (t.jam <= sisa) { terpilih.push(t); sisa -= t.jam; }
+  }
+  return terpilih;
+}
+
+// ================= dinamis: knapsack 0/1 =================
+function knapsack(data, waktu) {
+  const n = data.length;
+  const dp = Array.from({ length: n + 1 }, () => new Array(waktu + 1).fill(0));
+  for (let i = 1; i <= n; i++) {
+    const { jam, skor } = data[i - 1];
+    for (let w = 0; w <= waktu; w++) {
+      dp[i][w] = dp[i - 1][w];
+      if (jam <= w) dp[i][w] = Math.max(dp[i][w], dp[i - 1][w - jam] + skor);
+    }
+  }
+  // penelusuran balik: jalur[i-w] = true jika tugas ke-i diambil
+  const terpilih = [], jalur = {}; let w = waktu;
+  for (let i = n; i > 0; i--) {
+    const ambil = dp[i][w] !== dp[i - 1][w];
+    jalur[i + "-" + w] = ambil;
+    if (ambil) { terpilih.push(data[i - 1]); w -= data[i - 1].jam; }
+  }
+  return { terpilih: terpilih.reverse(), dp: dp, jalur: jalur };
+}
+
+function jumlahSkor(data) {
+  let total = 0;
+  for (const t of data) total += t.skor;
+  return total;
+}
+
+// ================= tampilan: tabel DP, jadwal, simpan data, tema =================
+function tabelDpHtml(data, dp, waktu, jalur) {
+  let h = '<tr><th class="nm">Tugas / Jam</th>';
+  for (let w = 0; w <= waktu; w++) h += `<th>${w}</th>`;
+  h += '</tr>';
+  for (let i = 0; i <= data.length; i++) {
+    h += `<tr><th class="nm">${i === 0 ? "(awal)" : esc(data[i - 1].nama)}</th>`;
+    for (let w = 0; w <= waktu; w++) {
+      const k = i + "-" + w;
+      const kls = k in jalur ? (jalur[k] ? "ambil" : "jalur") : "";
+      h += `<td class="${kls}"${i > 0 ? ` data-k="${(i - 1) * (waktu + 1) + w}"` : ""}>${dp[i][w]}</td>`;
+    }
+    h += '</tr>';
+  }
+  return h;
+}
+
+function jadwalHtml(arr, mulai) {
+  if (arr.length === 0) return '<li><em>Belum ada tugas yang bisa dijadwalkan.</em></li>';
+  const p = mulai.split(":").map(Number);
+  let t = (p[0] || 0) * 60 + (p[1] || 0);
+  const f = m => String(Math.floor(m / 60) % 24).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
+  return arr.map(x => {
+    const awal = t; t += x.jam * 60;
+    const li = `<li>${f(awal)} - ${f(t)}<span>${esc(x.nama)}</span></li>`;
+    t += 10; // jeda istirahat
+    return li;
+  }).join("");
+}
+
+function simpan(data, waktu, mulai) {
+  try { localStorage.setItem("lp-data", JSON.stringify({ data: data, waktu: waktu, mulai: mulai })); } catch (e) {}
+}
+function muat() {
+  try {
+    const s = JSON.parse(localStorage.getItem("lp-data"));
+    if (s && s.data && s.data.length) {
+      s.data.forEach(x => tambahBaris(x.nama, x.hari, x.jam, x.penting));
+      document.getElementById("waktu").value = s.waktu;
+      document.getElementById("mulai").value = s.mulai;
+      return true;
+    }
+  } catch (e) {}
+  return false;
+}
+function resetContoh() {
+  document.getElementById("rows").innerHTML = "";
+  CONTOH.forEach(x => tambahBaris(...x));
+  document.getElementById("waktu").value = 6;
+  document.getElementById("mulai").value = "16:00";
+  document.getElementById("hasil").innerHTML = "";
+}
+
+function terapkanTema(t) {
+  document.documentElement.setAttribute("data-theme", t);
+  document.getElementById("tema").textContent = t === "dark" ? "Mode terang" : "Mode gelap";
+}
+function gantiTema() {
+  const t = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+  terapkanTema(t);
+  try { localStorage.setItem("lp-tema", t); } catch (e) {}
+}
+const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const angka = (v, def, min, max = 1000) => { const n = parseInt(v, 10); return isNaN(n) ? def : Math.min(max, Math.max(min, n)); };
+const warna = i => `hsl(${(i * 53 + 228) % 360} 46% 42%)`;
+
+function tambahBaris(nama = "", hari = 7, jam = 2, penting = 3) {
+  const d = document.createElement("div");
+  d.className = "row";
+  d.innerHTML = `<label class="nm"><span>Nama</span><input class="nama" placeholder="Contoh: Matematika" value="${esc(nama)}" aria-label="Nama mapel atau tugas"></label>
+    <label><span>Sisa hari</span><input class="hari" type="number" min="0" value="${hari}" aria-label="Sisa hari"></label>
+    <label><span>Jam belajar</span><input class="jam" type="number" min="1" value="${jam}" aria-label="Jam belajar"></label>
+    <label><span>Penting (1-5)</span><input class="penting" type="number" min="1" max="5" value="${penting}" aria-label="Tingkat kepentingan"></label>
+    <button type="button" class="del" title="Hapus baris" aria-label="Hapus baris" onclick="this.closest('.row').remove()">&times;</button>`;
+  document.getElementById("rows").appendChild(d);
+}
+
+function daftarLi(arr) {
+  if (arr.length === 0) return '<li><em>Tidak ada yang muat di waktu ini.</em></li>';
+  return arr.map(t => `<li>${esc(t.nama)}<span>${t.jam} jam, skor ${t.skor}</span></li>`).join("");
+}
+
+function timelineHtml(arr, waktu, semua) {
+  const pakai = totalJam(arr);
+  const segmen = arr.map(t =>
+    `<div title="${esc(t.nama)}" style="flex:${t.jam} 0 0;background:${warna(semua.indexOf(t))}">${esc(t.nama)}</div>`).join("");
+  const sisa = waktu - pakai;
+  const kosong = sisa > 0 ? `<div style="flex:${sisa} 0 0"></div>` : "";
+  return `<div class="timeline">${segmen}${kosong}</div>
+    <div class="legend"><span>Terpakai ${pakai} jam</span><span>Sisa ${sisa} jam</span></div>`;
+}
+
+function proses() {
+  const data = [];
+  for (const r of document.querySelectorAll("#rows .row")) {
+    data.push({
+      nama: r.querySelector(".nama").value,
+      hari: angka(r.querySelector(".hari").value, 7, 0),
+      jam: angka(r.querySelector(".jam").value, 1, 1, 100),
+      penting: angka(r.querySelector(".penting").value, 3, 1, 5)
+    });
+  }
+  const waktu = angka(document.getElementById("waktu").value, 6, 1, 100);
+  const mulai = document.getElementById("mulai").value || "16:00";
+  document.getElementById("waktu").value = waktu;
+  const daftar = buatDaftar(data);
+  const out = document.getElementById("hasil");
+  if (daftar.length === 0) {
+    out.innerHTML = '<section class="card"><p class="empty">Belum ada data. Isi nama minimal satu mapel atau tugas, lalu klik Hitung prioritas.</p></section>';
+    return;
+  }
+
+  const g = greedy(daftar, waktu), hk = knapsack(daftar, waktu), d = hk.terpilih;
+  const sg = jumlahSkor(g), sd = jumlahSkor(d);
+  const sama = sd <= sg;
+  const statsHtml = `<div class="stats">
+    <div class="stat"><b data-naik="${daftar.length}">0</b><span>Jumlah tugas</span></div>
+    <div class="stat"><b data-naik="${daftar.filter(t => t.level === "Tinggi").length}">0</b><span>Level tinggi</span></div>
+    <div class="stat"><b data-naik="${Math.round(totalJam(d) / waktu * 100)}" data-sufiks="%">0%</b><span>Waktu terpakai (Dinamis)</span></div>
+    <div class="stat"><b data-naik="${sd}">0</b><span>Skor optimal</span></div></div>`;
+  const kesimpulan = sama
+    ? `Greedy dan Dynamic Programming sama-sama optimal (skor ${sd}).`
+    : `Dynamic Programming lebih optimal (skor ${sd} dibanding ${sg}). Gunakan hasil Knapsack.`;
+
+  const urut = quickSort(daftar);
+  const maks = urut[0].skor;
+  const baris = urut.map((t, i) =>
+    `<tr class="l-${t.level} ${SELESAI[t.nama] ? "selesai" : ""}"><td class="num">${i + 1}</td><td><b>${esc(t.nama)}</b></td><td class="num">${t.hari}</td><td class="num">${t.jam}</td>
+     <td class="num"><span class="bar" style="width:${Math.round(t.skor / maks * 70)}px"></span>${t.skor}</td>
+     <td><span class="b ${t.level}">${t.level}</span></td>
+     <td><input type="checkbox" data-nama="${esc(t.nama)}" ${SELESAI[t.nama] ? "checked" : ""} onchange="centang(this)" aria-label="Tandai selesai"></td></tr>`).join("");
+
+  out.innerHTML = `
+  ${statsHtml}<section class="card"><h2>${ik("grafik")}Peringkat prioritas</h2>
+   <p class="sub">Diurutkan dengan Quick Sort rekursif. Skor = kepentingan x 2 + urgensi x 3.</p>
+   <div class="tbl"><table><tr><th>#</th><th>Nama</th><th>Sisa hari</th><th>Jam</th><th>Skor</th><th>Level</th><th>Selesai</th></tr>${baris}</table></div>
+   <p class="total">Total kebutuhan jam (dihitung rekursif): <b>${totalJam(daftar)} jam</b>. Waktu tersedia: <b>${waktu} jam</b>.</p><p class="total" id="progres"></p></section>
+  <div class="grid">
+   <section class="card"><h2>${ik("kilat")}Strategi Greedy</h2><p class="note">Memilih tugas dengan rasio skor per jam tertinggi lebih dulu.</p>
+    ${timelineHtml(g, waktu, daftar)}<ul class="pick">${daftarLi(g)}</ul>
+    <div class="score"><span data-naik="${sg}">0</span><small>total skor</small></div></section>
+   <section class="card"><h2>${ik("tabel")}Strategi Dinamis (Knapsack)</h2><p class="note">Mencoba semua kombinasi lewat tabel untuk mendapat skor tertinggi.</p>
+    ${timelineHtml(d, waktu, daftar)}<ul class="pick">${daftarLi(d)}</ul>
+    <div class="score"><span data-naik="${sd}">0</span><small>total skor</small></div></section>
+  </div>
+  <div class="verdict ${sama ? "same" : ""}">${kesimpulan}</div>
+  <section class="card"><h2>${ik("skala")}Perbandingan skor</h2><div class="cmp">${barHtml("Greedy", sg, Math.max(sg, sd), "var(--amber)")}${barHtml("Dinamis", sd, Math.max(sg, sd), "var(--indigo)")}</div></section>
+  <section class="card"><h2>${ik("tabel")}Tabel Dynamic Programming</h2>
+   <p class="sub">Setiap sel berisi skor terbaik untuk tugas (baris) dan jam (kolom). Biru: tugas diambil. Kuning: jalur penelusuran balik dari pojok kanan bawah.</p>
+   <div class="langkah"><button type="button" class="pri" onclick="dpMulai()">Mulai langkah demi langkah</button><button type="button" class="sec" onclick="dpLanjut()">Langkah berikut</button><button type="button" class="sec" onclick="dpSemua()">Isi semua</button></div>
+   <p class="jelas" id="jelas"></p>
+   <div class="tbl"><table class="dp">${tabelDpHtml(daftar, hk.dp, waktu, hk.jalur)}</table></div></section>
+  <section class="card"><h2>${ik("jam")}Jadwal belajar</h2>
+   <p class="sub">Berdasarkan hasil Knapsack, urut dari prioritas tertinggi, dengan jeda istirahat 10 menit.</p>
+   <ul class="pick">${jadwalHtml(quickSort(d), mulai)}</ul></section>
+  <div class="tools"><button type="button" class="sec" onclick="window.print()">Cetak / simpan PDF</button><button type="button" class="sec" onclick="salinHasil()">Salin hasil</button><button type="button" class="sec" onclick="unduhCsv()">Unduh CSV</button></div>`;
+  simpan(data, waktu, mulai);
+  DPS = { daftar: daftar, dp: hk.dp, waktu: waktu };
+  HASIL = { urut: urut, g: g, d: d, sg: sg, sd: sd, kesimpulan: kesimpulan };
+  updateProgres();
+  out.querySelectorAll("[data-naik]").forEach(naik);
+  out.scrollIntoView({ behavior: "smooth" });
+}
+
+// ================= fitur tambahan =================
+let SELESAI = {}, DPS = null, HASIL = null, DPK = -1;
+
+const ik = n => `<svg class="ik" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+function naik(el) {
+  const akhir = +el.dataset.naik, sufiks = el.dataset.sufiks || "";
+  if (akhir === 0 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) { el.textContent = akhir + sufiks; return; }
+  const mulai = performance.now(), dur = 900;
+  const langkah = t => {
+    const p = Math.min(1, (t - mulai) / dur), e = 1 - Math.pow(1 - p, 3);
+    el.textContent = Math.round(akhir * e) + sufiks;
+    if (p < 1) requestAnimationFrame(langkah);
+  };
+  requestAnimationFrame(langkah);
+}
+function barHtml(label, nilai, maks, warna) {
+  return `<div class="r"><span class="l">${label}</span><div class="trk"><i style="width:${Math.round(nilai / maks * 100)}%;background:${warna}"></i></div><b>${nilai}</b></div>`;
+}
+function notif(m) {
+  const e = document.getElementById("toast");
+  e.textContent = m; e.classList.add("tampil");
+  setTimeout(() => e.classList.remove("tampil"), 2200);
+}
+
+// centang tugas selesai
+function centang(el) {
+  SELESAI[el.dataset.nama] = el.checked;
+  el.closest("tr").classList.toggle("selesai", el.checked);
+  try { localStorage.setItem("lp-selesai", JSON.stringify(SELESAI)); } catch (e) {}
+  updateProgres();
+}
+function updateProgres() {
+  const kotak = [...document.querySelectorAll("#hasil input[data-nama]")];
+  const p = document.getElementById("progres");
+  if (!p) return;
+  const jml = kotak.filter(k => k.checked).length;
+  p.innerHTML = `Progres: <b>${jml} dari ${kotak.length}</b> tugas selesai (${kotak.length ? Math.round(jml / kotak.length * 100) : 0}%).`;
+}
+
+// tabel DP langkah demi langkah
+function dpSel(k) { return document.querySelector(`.dp td[data-k="${k}"]`); }
+function dpMulai() {
+  DPK = -1;
+  document.querySelectorAll(".dp td[data-k]").forEach(td => { td.classList.add("sembunyi"); td.classList.remove("kini"); });
+  document.getElementById("jelas").textContent = "Klik Langkah berikut untuk mengisi tabel sel demi sel.";
+}
+function dpLanjut() {
+  if (!DPS) return;
+  const { daftar, dp, waktu } = DPS, total = daftar.length * (waktu + 1);
+  if (DPK < 0 && !document.querySelector(".dp td.sembunyi")) dpMulai();
+  const jelas = document.getElementById("jelas");
+  if (DPK + 1 >= total) { jelas.textContent = "Tabel sudah penuh. Skor terbaik ada di pojok kanan bawah."; return; }
+  const lama = dpSel(DPK); if (lama) lama.classList.remove("kini");
+  DPK++;
+  const td = dpSel(DPK); td.classList.remove("sembunyi"); td.classList.add("kini");
+  const i = Math.floor(DPK / (waktu + 1)) + 1, w = DPK % (waktu + 1), t = daftar[i - 1];
+  let teks = `${t.nama}, kapasitas ${w} jam. Lewati = ${dp[i - 1][w]}.`;
+  if (t.jam <= w) teks += ` Ambil = ${t.skor} + ${dp[i - 1][w - t.jam]} = ${t.skor + dp[i - 1][w - t.jam]}.`;
+  else teks += ` Tidak muat (butuh ${t.jam} jam).`;
+  jelas.textContent = `${teks} Disimpan yang terbesar: ${dp[i][w]}.`;
+}
+function dpSemua() {
+  DPK = -1;
+  document.querySelectorAll(".dp td[data-k]").forEach(td => td.classList.remove("sembunyi", "kini"));
+  document.getElementById("jelas").textContent = "";
+}
+
+// salin dan unduh hasil
+function teksHasil() {
+  const H = HASIL; if (!H) return "";
+  const b = x => x.map(t => `- ${t.nama} (${t.jam} jam, skor ${t.skor})`).join("\n");
+  return "LEARNING PRIORITIES\n\nPeringkat prioritas:\n"
+    + H.urut.map((t, i) => `${i + 1}. ${t.nama} | sisa ${t.hari} hari | ${t.jam} jam | skor ${t.skor} | ${t.level}`).join("\n")
+    + `\n\nGreedy (skor ${H.sg}):\n${b(H.g)}\n\nDynamic Programming (skor ${H.sd}):\n${b(H.d)}\n\nKesimpulan: ${H.kesimpulan}`;
+}
+function salinTeks(t) {
+  const ok = () => notif("Berhasil disalin.");
+  const cadangan = () => {
+    const a = document.createElement("textarea"); a.value = t; document.body.appendChild(a); a.select();
+    try { document.execCommand("copy"); ok(); } catch (e) {} a.remove();
+  };
+  if (navigator.clipboard) navigator.clipboard.writeText(t).then(ok, cadangan); else cadangan();
+}
+function salinHasil() { salinTeks(teksHasil()); }
+function unduhCsv() {
+  if (!HASIL) return;
+  const q = v => `"${String(v).replace(/"/g, '""')}"`;
+  const baris = ["Peringkat,Nama,Sisa Hari,Jam,Skor,Level"].concat(
+    HASIL.urut.map((t, i) => [i + 1, q(t.nama), t.hari, t.jam, t.skor, t.level].join(",")));
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["\ufeff" + baris.join("\n")], { type: "text/csv;charset=utf-8" }));
+  a.download = "prioritas-belajar.csv"; a.click(); URL.revokeObjectURL(a.href);
+}
+
+// contoh saat Greedy kalah dari Dynamic Programming
+function contohGreedyKalah() {
+  document.getElementById("rows").innerHTML = "";
+  [["Kuis Seni Budaya",20,1,2],["Laporan Biologi",10,2,3],["Ulangan Kimia",6,3,4]].forEach(x => tambahBaris(...x));
+  document.getElementById("waktu").value = 5;
+  proses();
+}
+
+// live coding: kode di editor dijalankan ulang lewat eval global
+const KODE_EDIT = [hitungUrgensi, tentukanLevel, buatDaftar, greedy, knapsack];
+const KODE_AWAL = KODE_EDIT.map(f => f.toString()).join("\n\n");
+function statusKode(kls, teks) {
+  const st = document.getElementById("kodeStatus"); st.className = "status " + kls; st.textContent = teks;
+}
+function jalankanKode() {
+  try {
+    (0, eval)(document.getElementById("kode").value);
+    document.getElementById("hasilKode").innerHTML = ringkas();
+    proses();
+    statusKode("ok", "Kode diterapkan. Hasil sudah dihitung ulang dengan kodemu.");
+  } catch (e) { statusKode("err", "Error: " + e.message + ". Perbaiki kodenya, atau klik Kembalikan kode awal."); }
+}
+function resetKode() {
+  document.getElementById("kode").value = KODE_AWAL;
+  try { (0, eval)(KODE_AWAL); document.getElementById("hasilKode").innerHTML = ringkas(); proses(); statusKode("ok", "Kode dikembalikan ke versi awal."); }
+  catch (e) { statusKode("err", "Error: " + e.message); }
+}
+document.getElementById("kode").addEventListener("keydown", e => {
+  if (e.key === "Tab") {
+    e.preventDefault(); const t = e.target, a = t.selectionStart;
+    t.value = t.value.slice(0, a) + "  " + t.value.slice(t.selectionEnd); t.selectionStart = t.selectionEnd = a + 2;
+  }
+  if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); jalankanKode(); }
+});
+
+// navigasi halaman
+const HALAMAN = ["beranda", "kode", "python"];
+function buka(nama, ubahHash = true) {
+  if (!HALAMAN.includes(nama)) nama = "beranda";
+  HALAMAN.forEach(h => {
+    document.getElementById("hal-" + h).classList.toggle("aktif", h === nama);
+    document.getElementById("nav-" + h).classList.toggle("on", h === nama);
+  });
+  document.querySelectorAll(".wrap").forEach(w => w.classList.toggle("lebar", nama !== "beranda"));
+  if (ubahHash && location.hash !== "#" + nama) location.hash = nama;
+  if (nama === "kode") tampilKode();
+  window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", () => buka(location.hash.slice(1), false));
+
+// ringkasan hasil untuk halaman live coding
+function bacaForm() {
+  const data = [...document.querySelectorAll("#rows .row")].map(r => ({
+    nama: r.querySelector(".nama").value,
+    hari: angka(r.querySelector(".hari").value, 7, 0),
+    jam: angka(r.querySelector(".jam").value, 1, 1, 100),
+    penting: angka(r.querySelector(".penting").value, 3, 1, 5)
+  }));
+  return { data: data, waktu: angka(document.getElementById("waktu").value, 6, 1, 100) };
+}
+function ringkas() {
+  const f = bacaForm(), daftar = buatDaftar(f.data);
+  if (daftar.length === 0) return '<p class="empty">Isi data tugas di halaman Beranda dulu.</p>';
+  const g = greedy(daftar, f.waktu), d = knapsack(daftar, f.waktu).terpilih;
+  const sg = jumlahSkor(g), sd = jumlahSkor(d);
+  const urut = quickSort(daftar).map((t, i) => `<li>${i + 1}. ${esc(t.nama)}<span>skor ${t.skor}, ${t.level}</span></li>`).join("");
+  const sama = sd <= sg;
+  return `<h3>Peringkat</h3><ul class="pick">${urut}</ul>
+    <h3>Greedy</h3><ul class="pick">${daftarLi(g)}</ul><div class="score">${sg}<small>total skor</small></div>
+    <h3 style="margin-top:18px">Dinamis (Knapsack)</h3><ul class="pick">${daftarLi(d)}</ul><div class="score">${sd}<small>total skor</small></div>
+    <div class="verdict ${sama ? "same" : ""}" style="margin:18px 0 0">${sama ? "Greedy dan Dinamis sama-sama optimal." : "Dynamic Programming lebih optimal."}</div>`;
+}
+function tampilKode() {
+  const o = document.getElementById("hasilKode");
+  try { o.innerHTML = ringkas(); } catch (e) { o.innerHTML = `<p class="status err">Error: ${esc(e.message)}</p>`; }
+}
+
+// data contoh, data tersimpan, dan tema
+const CONTOH = [["Matematika",2,4,5],["Informatika",3,3,5],["Fisika",6,5,4],["Bahasa Inggris",10,2,3],["Sejarah",15,2,2]];
+if (!muat()) CONTOH.forEach(x => tambahBaris(...x));
+try { SELESAI = JSON.parse(localStorage.getItem("lp-selesai")) || {}; } catch (e) {}
+document.getElementById("kode").value = KODE_AWAL;
+let temaAwal = null;
+try { temaAwal = localStorage.getItem("lp-tema"); } catch (e) {}
+terapkanTema(temaAwal || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+buka(location.hash.slice(1), false);
+</script>
+</body>
+</html>
